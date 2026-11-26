@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scope Monitoring Board</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--red:#df2114;--nav:#17243a;--bg:#f3f5f8;--line:#d9dee6;--ink:#172033;--muted:#667085;--green:#65cf49;--yellow:#ffdc55;--danger:#e95d50;--gray:#d1d1d1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.4 "Arial Narrow","Roboto Condensed",Arial,sans-serif;color:var(--ink)}
+header{height:82px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 28px;gap:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:12px;background:#fff2df;color:#222;display:grid;place-items:center;font-weight:900;line-height:1.05;text-align:center}.logo small{font-size:9px}.head-title{background:var(--red);color:white;border-radius:30px;padding:8px 35px;font-size:clamp(18px,2.4vw,30px);letter-spacing:.4px;text-align:center}.updated{font-size:clamp(14px,2vw,24px);font-weight:900;white-space:nowrap}
+.shell{display:flex;min-height:calc(100vh - 82px)}aside{width:215px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);padding:17px 11px}.nav-label{font-size:10px;color:#98a2b3;font-weight:800;letter-spacing:1px;padding:8px 12px}.nav{width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:8px;margin:2px 0;cursor:pointer;color:#475467;font-weight:700}.nav.active,.nav:hover{background:#fff0ee;color:#c92318}
+main{min-width:0;flex:1;padding:20px 22px;max-width:1800px;margin:0 auto;width:100%}.view{display:none}.view.active{display:block}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}.pagehead h2{margin:0;font-size:23px}.pagehead p{margin:4px 0;color:var(--muted)}.actions,.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;color:#344054}.btn:hover{background:#f8fafc}.btn.primary{background:var(--red);border-color:var(--red);color:white}.btn.dark{background:var(--nav);color:white;border-color:var(--nav)}.btn.danger{color:#c62828}.btn.sm{padding:5px 8px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.card span{font-size:11px;color:var(--muted);font-weight:800}.card strong{display:block;font-size:26px;margin-top:4px}.card small{color:#98a2b3}
+.panel{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}.panelhead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panelhead h3{margin:0;font-size:15px}.panelbody{padding:14px}
+input,select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:white;color:#344054}.search{min-width:220px}
+.group-title{background:#555;color:white;text-align:center;padding:10px;font-weight:900;letter-spacing:.4px}
+.tables3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.scope{border:1px solid #cfd4dc;min-width:0;background:#fff}.scope table{width:100%;border-collapse:collapse;table-layout:fixed}.scope th{background:#5a5a5a;color:white;font-size:10px;padding:8px 4px;text-transform:uppercase}.scope td{border:1px solid #ddd;padding:7px 5px;font-size:10px;text-align:center;overflow-wrap:anywhere;min-height:38px}.scope td:first-child{width:32px}.scope td[contenteditable=true]{outline:none}.scope td[contenteditable=true]:focus{box-shadow:inset 0 0 0 2px #3b82f6;background:#eff6ff}.scope .desc{text-align:left;font-weight:800}.scope .statuscell{font-weight:800}.row-available td:not(:first-child){background:#79d653}.row-unavailable td:not(:first-child){background:#e96054;color:#111}.row-reserved td:not(:first-child){background:#ffdf59}.row-normal td:not(:first-child){background:#d0d0d0}.row-empty td{background:white!important}
+.progress{height:8px;background:#e7ebf0;border-radius:10px;overflow:hidden;min-width:70px}.progress i{display:block;height:100%;border-radius:10px;background:#16a34a}.progress-wrap{display:flex;align-items:center;gap:6px}.pct{font-size:10px;white-space:nowrap;color:#344054}
+.status-select{font-size:10px;padding:4px 3px;max-width:100%;border:0;background:transparent;font-weight:800;text-align:center}
+.monitor-table{width:100%;border-collapse:collapse;min-width:950px}.monitor-table th,.monitor-table td{padding:9px;border-bottom:1px solid #e7ebf0;text-align:left;font-size:12px}.monitor-table th{background:#f7f8fa;color:#667085;font-size:10px;text-transform:uppercase;position:sticky;top:0}.monitor-table td[contenteditable=true]{outline:none}.monitor-table td[contenteditable=true]:focus{background:#eff6ff;box-shadow:inset 0 0 0 1px #60a5fa}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#eef2f6}.pill.available{background:#e7f8e1;color:#267b1a}.pill.unavailable{background:#fee8e5;color:#b42318}.pill.reserved{background:#fff5ce;color:#946200}.pill.inspection{background:#e8efff;color:#254e9b}
+.bar-cell{min-width:135px}.bar-cell input{width:78px;padding:4px;font-size:11px}.bar-cell .progress{margin-top:5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#475467}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.empty{text-align:center;color:#98a2b3;padding:25px}
+.notice{background:#fff8e1;border:1px solid #f3df9b;color:#7a5a00;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:13px}
+footer{text-align:center;color:#98a2b3;font-size:11px;padding:15px}
+.modalbg{display:none;position:fixed;inset:0;background:#10182899;z-index:5;align-items:center;justify-content:center;padding:15px}.modal{background:white;border-radius:12px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.modal h3{margin:0 0 15px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:4px;color:#475467}.field input,.field select{width:100%}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:1100px){.tables3{grid-template-columns:1fr}.scope td{font-size:12px}.scope th{font-size:11px}.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){header{height:auto;flex-wrap:wrap;padding:12px}.head-title{order:3;width:100%}.shell{min-height:calc(100vh - 130px)}aside{width:58px;padding:10px 5px}.nav-label,.nav-text{display:none}.nav{text-align:center;padding:12px 3px;font-size:17px}main{padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">M<br><small>MIROMED</small></div></div><div class="head-title">SCOPE MONITORING BOARD</div><div class="updated">DATE UPDATED: <span id="dateUpdated">—</span></div></header>
+<div class="shell"><aside><div class="nav-label">MONITORING</div>
+<button class="nav active" data-page="overview">▦ <span class="nav-text">Overview</span></button>
+<button class="nav" data-page="board">▤ <span class="nav-text">Scope Board</span></button>
+<button class="nav" data-page="inventory">☷ <span class="nav-text">Endoscope Inventory</span></button>
+<button class="nav" data-page="reports">⇩ <span class="nav-text">Import / Export</span></button>
+<div class="nav-label" style="margin-top:18px">LEGEND</div>
+<div style="padding:0 12px;font-size:10px;line-height:2;color:#667085"><div><i class="dot" style="background:#79d653"></i>Available / ready</div><div><i class="dot" style="background:#e96054"></i>Unavailable / repair</div><div><i class="dot" style="background:#ffdf59"></i>Loaner / rental / allocated</div><div><i class="dot" style="background:#d0d0d0"></i>Good / checking / other</div></div>
+</aside><main>
+<section class="view active" id="overview"><div class="pagehead"><div><h2>Scope Operations Overview</h2><p>Endoscope status, availability and repair progress across all categories.</p></div><div class="actions"><button class="btn" onclick="exportExcel()">↓ Export Excel</button><button class="btn primary" onclick="openAdd()">＋ Add endoscope</button></div></div>
+<div class="cards"><div class="card"><span>TOTAL ENDOSCOPES</span><strong id="total">0</strong><small>All registered units</small></div><div class="card"><span>AVAILABLE</span><strong id="available">0</strong><small>Ready for use</small></div><div class="card"><span>UNAVAILABLE</span><strong id="unavailable">0</strong><small>Repair / down / not usable</small></div><div class="card"><span>LOANER / RENTAL</span><strong id="reserved">0</strong><small>Allocated or on loan</small></div><div class="card"><span>AVERAGE PROGRESS</span><strong id="avgProgress">0%</strong><small>Across all tracked units</small></div></div>
+<div class="panel"><div class="panelhead"><h3>Category summary</h3><span class="muted" style="font-size:11px">Counts update when statuses change</span></div><div class="panelbody" id="categorySummary"></div></div>
+<div class="panel"><div class="panelhead"><h3>Endoscopes needing attention</h3><button class="btn sm" onclick="showPage('inventory')">View inventory →</button></div><div class="panelbody" id="attention"></div></div>
+</section>
+<section class="view" id="board"><div class="pagehead"><div><h2>Scope Monitoring Board</h2><p>Reference-style board grouped by scope family.</p></div><div class="actions"><button class="btn" onclick="exportExcel()">↓ Excel</button><button class="btn primary" onclick="openAdd()">＋ Add endoscope</button></div></div>
+<div class="notice">Edit description and location directly in the board. Change status or availability from the inventory page to update its color and progress here.</div>
+<div class="legend" style="margin:0 0 12px"><span><i class="dot" style="background:#79d653"></i>Available / ready</span><span><i class="dot" style="background:#e96054"></i>Unavailable / repair</span><span><i class="dot" style="background:#ffdf59"></i>Loaner / rental / allocated</span><span><i class="dot" style="background:#d0d0d0"></i>Other / checking</span></div>
+<div class="tables3" id="boardTables"></div></section>
+<section class="view" id="inventory"><div class="pagehead"><div><h2>Endoscope Inventory & Progress</h2><p>Filter by scope type, availability, status or location. Adjust progress for each unit.</p></div><div class="actions"><button class="btn" onclick="addRow()">＋ Add row</button><button class="btn" onclick="exportExcel()">↓ Export Excel</button><button class="btn primary" onclick="openAdd()">＋ Add endoscope</button></div></div>
+<div class="panel"><div class="panelhead"><div class="filters"><input class="search" id="search" placeholder="Search model, serial, location…" oninput="renderInventory()"><select id="typeFilter" onchange="renderInventory()"><option value="">All scope categories</option><option>Colonoscope</option><option>Gastroscope</option><option>Duodeno / Broncho / Others</option></select><select id="availabilityFilter" onchange="renderInventory()"><option value="">All availability</option><option>Available</option><option>Unavailable</option><option>Loaner / Rental</option><option>For Checking</option><option>Other</option></select><select id="statusFilter" onchange="renderInventory()"><option value="">All statuses</option><option>Good</option><option>For Repair</option><option>Ongoing Repair</option><option>For Checking</option><option>Good / For Sale / Loaner</option><option>Cannibalized / Down</option><option>Loaner</option><option>Rental Use</option><option>New Purchased</option></select></div></div><div style="overflow:auto"><table class="monitor-table"><thead><tr><th>No.</th><th>Scope category</th><th>Description / Serial</th><th>Status</th><th>Location</th><th>Availability</th><th>Progress</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table></div></div>
+</section>
+<section class="view" id="reports"><div class="pagehead"><div><h2>Data Management</h2><p>Import, export and back up your scope monitoring records.</p></div></div>
+<div class="panel"><div class="panelhead"><h3>Excel workbook</h3></div><div class="panelbody"><p class="muted">Export the full inventory into an Excel workbook with separate sheets for all scopes, Colonoscopes, Gastroscopes and Duodeno / Broncho / Others. Import a workbook to restore records.</p><div class="actions"><button class="btn primary" onclick="exportExcel()">↓ Download Excel workbook (.xlsx)</button><label class="btn" for="excelInput">↑ Import Excel workbook</label><input hidden type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="importExcel(event)"></div><p id="importMsg" class="muted" style="font-size:12px"></p></div></div>
+<div class="panel"><div class="panelhead"><h3>Browser saving</h3></div><div class="panelbody"><p class="muted">Changes are automatically saved in this browser. Export an Excel backup regularly before clearing browser data or changing computers.</p><div class="actions"><button class="btn" onclick="backupJSON()">Download JSON backup</button><button class="btn danger" onclick="restoreSample()">Restore reference sample data</button></div></div></div>
+</section><footer>Scope Monitoring Board · Local browser storage · Keep an Excel backup of your records</footer>
+</main></div>
+<div class="modalbg" id="modal"><div class="modal"><h3>Add endoscope</h3><div class="formgrid">
+<div class="field"><label>Scope category</label><select id="fType"><option>Colonoscope</option><option>Gastroscope</option><option>Duodeno / Broncho / Others</option></select></div>
+<div class="field"><label>Description / Serial</label><input id="fDesc" placeholder="e.g. OLY - CF-H190L - serial"></div>
+<div class="field"><label>Status</label><select id="fStatus"></select></div>
+<div class="field"><label>Location</label><input id="fLocation" placeholder="e.g. OFC-1105"></div>
+<div class="field"><label>Availability category</label><select id="fAvail"><option>Available</option><option>Unavailable</option><option>Loaner / Rental</option><option>For Checking</option><option>Other</option></select></div>
+<div class="field"><label>Progress (%)</label><input id="fProgress" type="number" min="0" max="100" value="0"></div>
+</div><div class="modalfoot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="submitAdd()">Add endoscope</button></div></div></div>
+<script>
+const statuses=["Good","For Repair","Ongoing Repair","For Repair / Parts","For Repair / Loaner","For Checking","Good / For Checking","Good / For Sale / Loaner","Cannibalized / Down","Loaner","Rental Use","Good / Loaner","Good / New Purchased","New Purchased","Other"];
+const raw=[
+["Colonoscope","OLY - CF-H190L - 2761447","Good - For Sale / Loaner","PROVIDENCE"],
+["Colonoscope","OLY - CF-H190L - 2512702","For Repair","OFC-1105"],
+["Colonoscope","OLY - CF-HQ190L - 2876725","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-H180AL - 2104789","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-H180AL - 2806722","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-H180AL - 2909837","For Repair","OFC-1105"],
+["Colonoscope","OLY - CF-H180AL - 2309070","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - PCF-H180AL - 2109315","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-H170L - 2722856","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-Q160AL - 2416494","Good / For Checking","CALCUTTA"],
+["Colonoscope","OLY - CF-Q160AL - 2111334","Good / For Checking","OFC-807"],
+["Colonoscope","OLY - CF-Q150L - 2001492","Good / For Checking","DOC ALVIN"],
+["Colonoscope","OLY - CF-140L - 2914763","For Repair","OFC-1105"],
+["Colonoscope","FUJI - EC-L590ZW - K020","For Repair","OFC-1105"],
+["Colonoscope","OLY CF-H180AL-2600112","Good / For Checking","FOR ACE-BAYPOINT"],
+["Colonoscope","OLY GIF-H180","Good / For Checking","FOR ACE-BAYPOINT"],
+["Gastroscope","OLY - GIF-H190 - 2301681","Cannibalized / Down","OFC-1105"],
+["Gastroscope","OLY - GIF-H190 - 2265813","Cannibalized / Down","OFC-1105"],
+["Gastroscope","OLY - GIF-H190 - 2515106","Good / For Checking","OFC-807"],
+["Gastroscope","OLY - GIF-H190 - 2628524","Good / New Purchased","OFC-807"],
+["Gastroscope","OLY - GIF-XP190N - 2933976","For Repair","OFC-1105"],
+["Gastroscope","OLY - GIF-H180 - 2307463","For Repair","OFC-1105"],
+["Gastroscope","OLY - GIF-H180 - 2807717","Good / Loaner","OFC-807"],
+["Gastroscope","OLY - GIF-H180 - 2807580","Rental Use","ACE BAYPOINTE"],
+["Gastroscope","OLY - GIF-H180 - 2805649","Good / Loaner","OFC-1105"],
+["Gastroscope","OLY-GIF-Q180-2500081","Good / Loaner","AC-SACRED"],
+["Gastroscope","OLY - GIF-XP180N - 2100568","Good","OFC-807"],
+["Gastroscope","OLY - GIF-160 - 2510774","For Repair","OFC-1105"],
+["Gastroscope","OLY - GIF-Q150 - 2418805","Good / Loaner","CALCUTTA"],
+["Gastroscope","OLY - GIF-Q150 - 2104159","Good / Loaner","OFC-1105"],
+["Gastroscope","OLY - GIF-Q150 - 2205094","Good / Loaner","OFC-1105"],
+["Gastroscope","FUJI - EG-L590ZW/S - K042","Good / For Checking","OFC-1105"],
+["Gastroscope","FUJI - EG-530WR - K895","Good","OFC-807"],
+["Duodeno / Broncho / Others","OLY-TJF-Q180V-2721562","Ongoing Repair","OFC-1105"],
+["Duodeno / Broncho / Others","OLY TJF-Q180V-2822961","Good","OFC-807"],
+["Duodeno / Broncho / Others","OLY - TJF-160VF - 2802177","For Repair","OFC-1105"],
+["Duodeno / Broncho / Others","OLY - TJF-140R - 2011050","Loaner","OFC-1105"],
+["Duodeno / Broncho / Others","OLY - TJF-140F - 2800249","For Repair","OFC-1105"],
+["Duodeno / Broncho / Others","OLY - BF-Q190 - 2600956","Good / New Purchased","OFC-810"],
+["Duodeno / Broncho / Others","OLY - BF-H190 - 2824689","Good / Loaner","OFC-810"],
+["Duodeno / Broncho / Others","OLY - BF-1T180 - 2043090","Good","OFC-807"],
+["Duodeno / Broncho / Others","OLY - GIF-Q140 - 2915180","For Repair / Parts","OFC-1105"],
+["Duodeno / Broncho / Others","OLY - GIF-XQ140 - 2813305","For Repair / Parts","OFC-1105"],
+["Duodeno / Broncho / Others","OLY - GIF-140 - 2904047","For Repair / Loaner","OFC-1105"]
+];
+function inferAvail(s,loc){s=s.toLowerCase();if(/repair|cannibalized|down|ongoing/.test(s))return "Unavailable";if(/loaner|rental|sale/.test(s))return "Loaner / Rental";if(/checking/.test(s))return "For Checking";if(/good|purchased/.test(s))return "Available";return "Other"}
+function inferProgress(s){s=s.toLowerCase();if(/repair|cannibalized|down|ongoing/.test(s))return 0;if(/checking/.test(s))return 45;if(/rental|loaner|sale/.test(s))return 80;if(/good|purchased/.test(s))return 100;return 50}
+let records=[],nextId=1;
+function sample(){records=raw.map((r)=>({id:nextId++,type:r[0],desc:r[1],status:r[2],location:r[3],availability:inferAvail(r[2],r[3]),progress:inferProgress(r[2])}))}
+function persist(){try{localStorage.setItem("scopeMonitoringBoardV1",JSON.stringify(records));document.getElementById("dateUpdated").textContent=new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"2-digit"})}catch(e){}renderAll()}
+function load(){try{let s=JSON.parse(localStorage.getItem("scopeMonitoringBoardV1"));if(Array.isArray(s)&&s.length){records=s;nextId=Math.max(...s.map(x=>Number(x.id)||0))+1;return}}catch(e){}sample()}
+function showPage(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===id));renderAll()}
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rowClass(r){if(r.availability==="Available")return"row-available";if(r.availability==="Unavailable")return"row-unavailable";if(r.availability==="Loaner / Rental")return"row-reserved";return"row-normal"}
+function progressColor(n){return n>=80?"#16a34a":n>=40?"#e5a000":"#dc3b32"}
+function progressHtml(n){return `<div class="progress"><i style="width:${n}%;background:${progressColor(n)}"></i></div>`}
+function renderBoard(){
+ const groups=["Colonoscope","Gastroscope","Duodeno / Broncho / Others"];
+ document.getElementById("boardTables").innerHTML=groups.map(type=>{
+ const rows=records.filter(r=>r.type===type);
+ return `<div class="scope"><div class="group-title">${esc(type.toUpperCase())}</div><table><thead><tr><th style="width:30px">No</th><th>Description</th><th>Status</th><th>Location</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${rowClass(r)}"><td>${i+1}</td><td class="desc" contenteditable="true" onblur="edit(${r.id},'desc',this.textContent)">${esc(r.desc)}</td><td class="statuscell">${esc(r.status)}</td><td contenteditable="true" onblur="edit(${r.id},'location',this.textContent)">${esc(r.location)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No records</td></tr>`}</tbody></table></div>`
+ }).join("")
+}
+function renderInventory(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase(),type=document.getElementById("typeFilter")?.value||"",av=document.getElementById("availabilityFilter")?.value||"",st=document.getElementById("statusFilter")?.value||"";
+ let list=records.filter(r=>(!q||[r.desc,r.location,r.status,r.type].join(" ").toLowerCase().includes(q))&&(!type||r.type===type)&&(!av||r.availability===av)&&(!st||r.status===st));
+ document.getElementById("inventoryBody").innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="edit(${r.id},'type',this.value)">${["Colonoscope","Gastroscope","Duodeno / Broncho / Others"].map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></td><td contenteditable="true" onblur="edit(${r.id},'desc',this.textContent)">${esc(r.desc)}</td><td><select onchange="changeStatus(${r.id},this.value)">${statuses.map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></td><td contenteditable="true" onblur="edit(${r.id},'location',this.textContent)">${esc(r.location)}</td><td><select onchange="edit(${r.id},'availability',this.value)">${["Available","Unavailable","Loaner / Rental","For Checking","Other"].map(x=>`<option ${r.availability===x?"selected":""}>${x}</option>`).join("")}</select></td><td class="bar-cell"><div class="progress-wrap"><input aria-label="Progress percent" type="number" min="0" max="100" value="${r.progress}" onchange="setProgress(${r.id},this.value)"><span class="pct">%</span></div>${progressHtml(r.progress)}</td><td><button class="btn sm danger" onclick="removeRecord(${r.id})">Delete</button></td></tr>`).join("")||`<tr><td colspan="8" class="empty">No endoscopes match these filters.</td></tr>`
+}
+function edit(id,key,val){let r=records.find(x=>x.id===id);if(r){r[key]=val.trim();persist()}}
+function changeStatus(id,val){let r=records.find(x=>x.id===id);if(!r)return;r.status=val;r.availability=inferAvail(val,r.location);r.progress=inferProgress(val);persist()}
+function setProgress(id,val){let r=records.find(x=>x.id===id);if(r){r.progress=Math.max(0,Math.min(100,Number(val)||0));persist()}}
+function removeRecord(id){if(confirm("Delete this endoscope record?")){records=records.filter(r=>r.id!==id);persist()}}
+function addRow(){openAdd()}
+function openAdd(){document.getElementById("fStatus").innerHTML=statuses.map(s=>`<option>${s}</option>`).join("");document.getElementById("modal").style.display="flex"}
+function closeModal(){document.getElementById("modal").style.display="none"}
+function submitAdd(){let desc=document.getElementById("fDesc").value.trim();if(!desc){alert("Enter a description or serial number.");return}records.push({id:nextId++,type:document.getElementById("fType").value,desc,status:document.getElementById("fStatus").value,location:document.getElementById("fLocation").value.trim(),availability:document.getElementById("fAvail").value,progress:Math.max(0,Math.min(100,Number(document.getElementById("fProgress").value)||0))});["fDesc","fLocation"].forEach(id=>document.getElementById(id).value="");closeModal();persist()}
+function renderOverview(){
+ const count=a=>records.filter(r=>r.availability===a).length;
+ document.getElementById("total").textContent=records.length;document.getElementById("available").textContent=count("Available");document.getElementById("unavailable").textContent=count("Unavailable");document.getElementById("reserved").textContent=count("Loaner / Rental");document.getElementById("avgProgress").textContent=(records.length?Math.round(records.reduce((a,r)=>a+(Number(r.progress)||0),0)/records.length):0)+"%";
+ let types=["Colonoscope","Gastroscope","Duodeno / Broncho / Others"];
+ document.getElementById("categorySummary").innerHTML=types.map(t=>{let rs=records.filter(r=>r.type===t);return `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eef0f3"><b>${esc(t)}</b><span>${rs.length} total · ${rs.filter(r=>r.availability==="Available").length} available · ${rs.filter(r=>r.availability==="Unavailable").length} unavailable</span></div>`}).join("");
+ let needs=records.filter(r=>r.availability==="Unavailable"||r.availability==="For Checking"||r.progress<50).slice(0,10);
+ document.getElementById("attention").innerHTML=needs.length?needs.map(r=>`<div style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid #eef0f3"><span><b>${esc(r.desc)}</b><br><small style="color:#667085">${esc(r.type)} · ${esc(r.location)} · ${esc(r.status)}</small></span><span style="min-width:105px">${r.progress}% ${progressHtml(r.progress)}</span></div>`).join(""):`<div class="empty">No endoscopes currently flagged for attention.</div>`
+}
+function renderAll(){renderOverview();renderBoard();if(document.getElementById("inventory").classList.contains("active"))renderInventory()}
+function exportExcel(){if(!window.XLSX){alert("Excel export needs an internet connection to load the spreadsheet library.");return}let wb=XLSX.utils.book_new();const headers=["ID","Scope Category","Description / Serial","Status","Location","Availability","Progress (%)"];const rows=records.map(r=>[r.id,r.type,r.desc,r.status,r.location,r.availability,r.progress]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([headers,...rows]),"All Scopes");["Colonoscope","Gastroscope","Duodeno / Broncho / Others"].forEach((t,i)=>{let a=records.filter(r=>r.type===t).map(r=>[r.id,r.type,r.desc,r.status,r.location,r.availability,r.progress]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([headers,...a]),["Colonoscopes","Gastroscopes","Others"][i])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Availability","Count"],...["Available","Unavailable","Loaner / Rental","For Checking","Other"].map(a=>[a,records.filter(r=>r.availability===a).length])]),"Summary");XLSX.writeFile(wb,"Scope_Monitoring_Board.xlsx")}
+function importExcel(e){let file=e.target.files[0];if(!file)return;if(!window.XLSX){alert("Excel import requires an internet connection.");return}let rd=new FileReader();rd.onload=ev=>{try{let wb=XLSX.read(ev.target.result,{type:"array"});let sh=wb.Sheets["All Scopes"]||wb.Sheets[wb.SheetNames[0]];let arr=XLSX.utils.sheet_to_json(sh,{defval:""});if(!arr.length)throw Error("No data rows found");records=arr.map((x,i)=>({id:Number(x.ID)||i+1,type:x["Scope Category"]||"Colonoscope",desc:x["Description / Serial"]||"",status:x.Status||"Other",location:x.Location||"",availability:x.Availability||inferAvail(x.Status||"",x.Location||""),progress:Number(x["Progress (%)"]??inferProgress(x.Status||""))}));nextId=Math.max(...records.map(r=>r.id))+1;persist();document.getElementById("importMsg").textContent="Imported "+records.length+" endoscope records from "+file.name}catch(err){alert("Could not import workbook. Use the All Scopes sheet with the dashboard's exported column headings.")}};rd.readAsArrayBuffer(file);e.target.value=""}
+function backupJSON(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:"application/json"}));a.href=u;a.download="scope_monitoring_backup.json";a.click();URL.revokeObjectURL(u)}
+function restoreSample(){if(confirm("Replace your current records with the reference image sample data?")){nextId=1;sample();persist()}}
+load();document.getElementById("dateUpdated").textContent=new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"2-digit"});renderAll();
+</script></body></html>
